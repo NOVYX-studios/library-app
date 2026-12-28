@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+config.json
+.claude/
+old-models/
+mockup.html
+plan*.md
+*.glb
+*.blend
+*.rbxm
+*.rbxmx
+.env*
+
+guide/

@@ -1,0 +1,24 @@
+{
+  "name": "library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "author": "NOVYX studios",
+  "license": "MIT",
+  "description": "A local gallery for Roblox game assets, with a live 3D viewer.",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "productName": "Library",
+  "main": "main.js"
+}

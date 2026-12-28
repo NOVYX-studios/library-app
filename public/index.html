@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<section class="view" id="lib">
+  <nav id="rail" aria-label="Library">
+    <h1 data-i="Model">Library</h1>
+    <button id="upload" class="main" data-i="plus">Add assets</button>
+    <div id="nav">
+      <div id="types"></div>
+      <h2 class="cap">Folders</h2>
+      <div id="folders"></div>
+    </div>
+    <button id="layout" data-i="layout" popovertarget="layouts">Layout</button>
+  </nav>
+  <div id="page">
+    <header>
+      <button id="back" data-i="prev" aria-label="Back to all folders"></button>
+      <h2 id="title"></h2>
+      <input id="q" type="search" placeholder="Search everything" aria-label="Search the library">
+      <button class="me" data-settings data-i="gear" aria-label="Settings" title="Settings"></button>
+    </header>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div id="layouts" popover></div>
+</section>
+
+<section class="view" id="one" hidden>
+  <div class="stage">
+    <canvas id="big" aria-label="Asset preview, drag to turn"></canvas>
+    <div class="media" id="media" hidden></div>
+    <button class="home" id="home" data-i="prev">Library</button>
+    <div class="export">
+      <button id="exp" data-i="export" aria-expanded="false">Export</button>
+      <div class="menu" id="menu" hidden></div>
+    </div>
+    <button id="full" data-i="full" aria-label="Full screen" title="Full screen (F)"></button>
+    <button class="me" data-settings data-i="gear" aria-label="Settings" title="Settings"></button>
+    <div class="tools">
+      <button id="film" data-i="film" aria-pressed="true">Film</button>
+      <button id="spin" data-i="spin" aria-pressed="false">Spin</button>
+      <button id="wire" data-i="wire" aria-pressed="false">Wire</button>
+      <button id="sky" data-i="sky">Day</button>
+      <button id="notes" data-i="notes" aria-pressed="true">Notes</button>
+      <button id="code" data-i="Script" aria-pressed="false">Code</button>
+    </div>
+    <ol class="layers" id="layers" aria-label="Layers"></ol>
+    <aside class="side" id="side"></aside>
+    <div class="play" id="play">
+      <button id="pp">Pause</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the animation">
+      <b id="clip"></b>
+      <output id="time"></output>
+      <select id="speed" aria-label="Playback speed"><option value=".1">0.1x</option><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+    </div>
+    <div class="strip" id="strip">
+      <button class="arrow" id="prev" aria-label="Previous asset" data-i="prev"></button>
+      <div class="row-now"><div class="minis" id="minis"></div><p id="place" aria-live="polite"></p></div>
+      <button class="arrow" id="next" aria-label="Next asset" data-i="next"></button>
+    </div>
+  </div>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="add" aria-labelledby="at">
+  <h2 id="at">Upload</h2>
+  <p id="a-start">Choose your files, or drop them anywhere on the app: 3D models (.blend, .glb, .fbx, .obj, .stl), sounds, images, UI, scripts, thumbnails and videos. A .blend file is saved as one asset, with everything in its scene. Files with the same name, like menu.png and menu.rbxm, become one asset.</p>
+  <div class="line"><button id="a-choose" data-i="folder">Choose files</button><button id="a-paste" data-i="Script">Paste code</button><input id="a-files" type="file" multiple hidden></div>
+  <p id="a-refused" class="bad" role="status"></p>
+  <ul id="a-rows"></ul>
+  <label>Game <input id="a-game" list="a-games"></label><datalist id="a-games"></datalist>
+  <label>Notes <input id="a-notes" placeholder="Optional: where it is used, how it was made"></label>
+  <div class="line end"><button id="a-close">Cancel</button><button id="a-save" class="main">Save</button></div>
+</dialog>
+
+<dialog id="welcome" aria-labelledby="wt">
+  <h2 id="wt">Welcome to Library</h2>
+  <p>Your assets are kept in one folder on this PC. Nothing is sent online.</p>
+  <p>This folder does not exist yet:<br><code id="w-folder"></code></p>
+  <p id="w-bad" class="bad" role="alert"></p>
+  <div class="line end"><button data-choose="library" hidden>Choose another folder</button><button id="w-create" class="main">Create this folder</button></div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="st">
+  <h2 id="st">Settings</h2>
+  <div class="set"><b data-i="user">Profile</b>Kept on this PC. No sign-in.</div>
+  <div class="set"><b data-i="folder">Library folder</b><code id="folder"></code> <button data-choose="library" hidden>Change folder</button></div>
+  <div class="set"><b data-i="gem">Obsidian</b><span id="vault"></span> <button data-choose="notes" hidden>Choose folder</button></div>
+  <div class="set"><b data-i="plug">Claude</b>Claude can search, open and save here through the "library" connection.</div>
+  <button id="close">Close</button>
+</dialog>
+</body>
+</html>
