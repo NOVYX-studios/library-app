@@ -68,6 +68,7 @@ dialog h2{margin:0 0 14px;font-size:28px;font-stretch:condensed}
 .tools{z-index:3}
 .note{display:inline-flex;align-items:center;color:var(--aura);margin-top:14px}
 .set button{margin-left:6px}
+.set .go{display:table;margin-top:8px;padding:7px 14px;border:1px solid var(--aura);border-radius:10px;color:var(--text);text-decoration:none}
 .side select{max-width:100%}
 /* sounds, scripts and the + window */
 .tile .script{aspect-ratio:16/11;overflow:hidden;padding:12px 14px;background:#060609;font-size:11px;white-space:pre;mask-image:linear-gradient(#000 60%,transparent)}
