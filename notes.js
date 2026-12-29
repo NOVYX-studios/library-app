@@ -33,7 +33,7 @@ async function writeIndex(file, assets) {
     root = path.dirname(root);
   }
   const link = a => `- [[${path.relative(root, a.note).replaceAll('\\', '/').replace(/\.md$/, '')}|${a.name.replace(/[[\]|\s]+/g, ' ')}]]`;
-  const linked = assets.filter(a => a.note), groups = GROUPS.map(g => [g, linked.filter(a => a.group === g)]).filter(([, all]) => all.length);
+  const linked = assets.filter(a => a.note), groups = [...new Set([...GROUPS, ...linked.map(a => a.group)])].map(g => [g, linked.filter(a => a.group === g)]).filter(([, all]) => all.length);
   const body = [START, '> [!abstract] 📦 Assets', `> Les ${linked.length} assets de Library, rangés par groupe.`, ...groups.flatMap(([g, all]) => ['', `## ${g} (${all.length})`, '', ...all.map(link)]), END].join('\n');
   const old = await fs.readFile(file, 'utf8').catch(e => { if (e.code === 'ENOENT') return null; throw e; });
   if (old === null) return put(file, `---\ntags:\n  - index\n---\n${body}\n`);

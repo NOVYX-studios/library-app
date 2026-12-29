@@ -80,3 +80,19 @@ test('only claude.ai links are kept for the Claude button', async () => {
   for (const bad of ['http://claude.ai/chat/a', 'https://claude.ai.evil.com/', 'file:///c:/x', 'hello', ''])
     assert.equal(claudeLink(bad), '');
 });
+
+test('folders can be created and deleted without touching assets', async () => {
+  const fs = await import('node:fs/promises'), os = await import('node:os'), path = await import('node:path');
+  const { editFolder, readFolders } = await import('../store.js'), { groupOf, groupsWith } = await import('../public/sort.js');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lib-'));
+  await editFolder(dir, 'Bosses', true);
+  await editFolder(dir, 'Pets', false);
+  let own = await readFolders(dir);
+  assert.ok(groupsWith(own).includes('Bosses') && !groupsWith(own).includes('Pets'));
+  assert.equal(groupOf({ name: 'Dog', type: 'Model', versions: [{}] }, own), 'Not sorted');
+  for (const [name, add] of [['bosses', true], ['<b>', true], ['Maps', false], ['Not sorted', false]]) await assert.rejects(editFolder(dir, name, add));
+  await editFolder(dir, 'pets', true); await editFolder(dir, 'Bosses', false);
+  own = await readFolders(dir);
+  assert.deepEqual(own, { added: [], removed: [] });
+  await fs.rm(dir, { recursive: true });
+});

@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { Viewer, LAYERS } from './viewer.js';
-import { GROUPS } from './sort.js';
+import { GROUPS, LOCKED } from './sort.js';
 import { setupLayout, COLOR } from './folders.js';
 import { setupAdd } from './add.js';
 import { clock, codeText, colored, drawWave, waveOf } from './media.js';
@@ -13,7 +13,7 @@ const TILE_YAW = .5, WIDE = 900;
 
 document.querySelectorAll('[data-i]').forEach(b => b.innerHTML = icon(b.dataset.i, b.textContent));
 const viewer = new Viewer($('big'));
-let library = { assets: [], broken: [], library: '' };
+let library = { assets: [], broken: [], library: '', groups: GROUPS };
 let kind = 'All', group = '', scrolled = 0, list = [], tiles = [], cur = 0, shown = null, model = null, hover = null;
 let clip = null, time = 0, playing = !calm, layer = 3, night = false, wire = false, film = true, panel = 'notes';
 
@@ -27,7 +27,7 @@ const idle = v => { const c = v.clips || []; return c.find(k => /idle/i.test(k.i
 // Animations sit under their model, everything else under its group.
 const typed = () => $('q').value.trim().toLowerCase();
 const sectionOf = e => kind === 'Animation' ? e.asset.name : e.asset.group;
-const inOrder = es => kind === 'Animation' ? es : es.sort((a, b) => GROUPS.indexOf(a.asset.group) - GROUPS.indexOf(b.asset.group));
+const inOrder = es => kind === 'Animation' ? es : es.sort((a, b) => library.groups.indexOf(a.asset.group) - library.groups.indexOf(b.asset.group));
 // One entry per tile: an asset, or a single clip of a model in the Animations tab.
 function entries() {
   if (kind !== 'Animation') return inOrder(library.assets.filter(a => kind === 'All' || a.type === kind).map(a => ({ asset: a, type: a.type, name: a.name, clip: idle(latest(a)) })));
@@ -45,7 +45,7 @@ function go(k, g = '') { kind = k; group = g; $('q').value = ''; showLibrary(); 
 
 const plural = k => k === 'All' ? 'All assets' : k === 'UI' ? 'UI' : k + 's';
 // Every folder always shows, even empty. Animations live inside their model, and Not sorted only matters when something is in it.
-const folders = () => GROUPS.filter(g => g !== 'Animations' && g !== 'Not sorted' || library.assets.some(a => a.group === g));
+const folders = () => library.groups.filter(g => g !== 'Animations' && g !== 'Not sorted' || library.assets.some(a => a.group === g));
 function showMenu() {
   const item = (name, text, count, color, on, act) => {
     const b = el('button', { innerHTML: `${icon(name)}<span>${text}</span><small>${count}</small>`, onclick: act });
@@ -91,6 +91,8 @@ function showLibrary() {
   list = view(); seen.disconnect(); hover = null; tiles = [];
   $('title').replaceChildren(q ? 'Search results' : group || plural(kind), el('small', { textContent: list.length }));
   $('back').hidden = home; $('q').placeholder = kind === 'Animation' ? 'Search animations' : 'Search everything';
+  $('newfolder').hidden = !window.desktop || !home;
+  $('delfolder').hidden = !window.desktop || !group || !!q || LOCKED.includes(group);
   $('grid').className = `grid${home && !rows ? ' shelf-of-folders' : rows ? ' in-rows' : ''}`;
   const add = el('button', { className: 'tile add', innerHTML: '<b>+</b>Add an asset', onclick: () => showAdd() || toast('Adding files only works in the Library app.') });
   const extra = library.broken.map(b => el('p', { className: 'warn', textContent: `"${b.id}" could not be read: ${b.why}` }));
@@ -268,7 +270,7 @@ function refresh() {
     const chips = el('div', { className: 'clips' }, ...clips.map(c => { const b = el('button', { textContent: c.name, onclick: () => { clip = c; time = 0; playing = true; refresh(); } }); b.setAttribute('aria-pressed', c.id === clip?.id); return b; }));
     const versions = el('div', { className: 'clips' }, ...a.versions.toReversed().map(x => { const b = el('button', { textContent: `${x.v}${x.step ? ' ' + x.step : ''}`, onclick: () => pickVersion(x) }); b.setAttribute('aria-pressed', x.v === v.v); b.setAttribute('aria-label', `Version ${x.v} ${x.step || ''}`); return b; }));
     const pick = el('select', { onchange: () => window.desktop.group(a.id, pick.value).then(() => sync()).then(() => toast(pick.value ? `Moved to ${pick.value}.` : 'Sorted automatically again.'), () => toast('The group could not be changed.')) },
-      el('option', { value: '', textContent: a.chosen ? 'Automatic' : `${a.group} (automatic)` }), ...GROUPS.map(g => el('option', { value: g, textContent: g })));
+      el('option', { value: '', textContent: a.chosen ? 'Automatic' : `${a.group} (automatic)` }), ...library.groups.map(g => el('option', { value: g, textContent: g })));
     pick.value = a.chosen ? a.group : ''; pick.setAttribute('aria-label', 'Group');
     dl.prepend(el('dt', { textContent: 'Group' }), el('dd', {}, window.desktop ? pick : a.group)); // only the standalone app can write
     $('side').replaceChildren(el('h2', { textContent: a.name }), dl, ...(a.versions.length > 1 ? [el('h3', { textContent: `${a.versions.length} versions` }), versions] : []), ...(a.note ? [el('a', { className: 'note', href: `obsidian://open?path=${encodeURIComponent(a.note)}`, target: '_blank', innerHTML: icon('gem', 'Open in Obsidian') })] : []), ...(clips.length && a.type !== 'Cutscene' ? [el('h3', { textContent: `${clips.length} animations` }), chips] : []));
@@ -333,6 +335,19 @@ if (window.desktop) {
   $('c-copy').onclick = async () => { await window.desktop.copyClaude(); $('c-done').textContent = 'Copied. Paste it in a terminal.'; };
 }
 $('close').onclick = () => $('settings').close();
+// One small window both names a new folder and confirms a deletion.
+function askFolder(add) {
+  $('f-title').textContent = add ? 'New folder' : `Delete "${group}"?`;
+  $('f-text').textContent = add ? '' : 'Only the folder goes. Its assets are kept and move to another folder or to Not sorted.';
+  $('f-name').hidden = !add; $('f-name').value = add ? '' : group; $('f-ok').textContent = add ? 'Create' : 'Delete folder';
+  $('f-ok').onclick = async () => {
+    try { await window.desktop.folder($('f-name').value, add); } catch (e) { $('f-text').textContent = e.message.replace(/^.*?Error: /, ''); return; }
+    $('f').close(); if (!add) go('All'); await sync();
+  };
+  $('f').showModal();
+}
+$('newfolder').onclick = () => askFolder(true); $('delfolder').onclick = () => askFolder(false);
+$('f-cancel').onclick = () => $('f').close();
 addEventListener('keydown', e => {
   if ($('one').hidden || document.querySelector('dialog[open]') || /INPUT|SELECT|AUDIO|VIDEO/.test(e.target.tagName)) return;
   const audio = $('media').querySelector('audio');

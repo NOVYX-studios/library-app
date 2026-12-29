@@ -25,6 +25,7 @@
     <header>
       <button id="back" data-i="prev" aria-label="Back to all folders"></button>
       <h2 id="title"></h2>
+      <button id="newfolder" hidden>New folder</button><button id="delfolder" hidden>Delete folder</button>
       <input id="q" type="search" placeholder="Search everything" aria-label="Search the library">
       <button class="me" data-settings data-i="gear" aria-label="Settings" title="Settings"></button>
     </header>
@@ -81,6 +82,11 @@
   <div class="line end"><button id="a-close">Cancel</button><button id="a-save" class="main">Save</button></div>
 </dialog>
 
+<dialog id="f" aria-labelledby="f-title">
+  <h2 id="f-title"></h2><p id="f-text" role="status"></p>
+  <input id="f-name" maxlength="30" aria-label="Folder name">
+  <div class="line end"><button id="f-cancel">Cancel</button><button class="main" id="f-ok"></button></div>
+</dialog>
 <dialog id="welcome" aria-labelledby="wt">
   <h2 id="wt">Welcome to Library</h2>
   <p>Your assets are kept in one folder on this PC. Nothing is sent online.</p>

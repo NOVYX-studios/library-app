@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { claudeLink, readConfig, writeConfig } from './config.js';
 import { createServer } from './server.js';
-import { saveFiles, setGroup } from './store.js';
+import { editFolder, saveFiles, setGroup } from './store.js';
 import { runBlender } from './studio.js';
 
 const HERE = import.meta.dirname, icon = path.join(HERE, 'public', 'icon.ico'), APP_ID = 'library.app';
@@ -52,6 +52,7 @@ async function start() {
     writeConfig({ chat: config.chat }, data);
     return config.chat;
   });
+  ipcMain.handle('folder', (_, name, add) => editFolder(config.library, String(name), !!add));
   ipcMain.handle('group', (_, id, group) => setGroup(config.library, String(id), String(group)));
   ipcMain.handle('add', (_, { name, type, game, notes, files, code, seconds, solid }) => solid
     ? runBlender({ do: 'file', library: config.library, file: files[0], name, type, game, notes }, 15)

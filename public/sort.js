@@ -34,9 +34,20 @@ const words = text => (text || '').toLowerCase().normalize('NFKD').replace(/\p{M
 const rules = Object.entries(RULES).map(([group, list]) => [group, new Set(list.split(' '))]);
 const match = text => { const found = words(text); return rules.find(([, set]) => found.some(w => set.has(w) || set.has(w.replace(/[sx]$/, ''))))?.[0]; };
 
+// Folders you added or deleted. Type folders, Music and Not sorted cannot be deleted.
+export const LOCKED = [...Object.values(BY_TYPE), MUSIC, OTHER];
+export function groupsWith({ added = [], removed = [] } = {}) {
+  return [...GROUPS.filter(g => g !== OTHER && !removed.includes(g)), ...added, OTHER];
+}
+export function groupOf(asset, own) {
+  const groups = groupsWith(own);
+  if (groups.includes(asset.group)) return asset.group;
+  const found = sorted(asset);
+  return groups.includes(found) ? found : OTHER;
+}
+
 // Your own choice first, then the type, the name, and last what the notes say about it.
-export function groupOf(asset) {
-  if (GROUPS.includes(asset.group)) return asset.group;
+function sorted(asset) {
   if (asset.type === 'Sound' && (asset.versions.at(-1).seconds >= SONG || words(asset.name).some(w => ['music', 'musique', 'song', 'theme', 'soundtrack'].includes(w)))) return MUSIC;
   if (BY_TYPE[asset.type]) return BY_TYPE[asset.type];
   const notes = asset.versions.map(v => v.notes || ''), old = notes.map(n => /^Group: (.+)$/m.exec(n)?.[1]).findLast(Boolean);

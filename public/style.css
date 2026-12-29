@@ -219,3 +219,4 @@ button[aria-pressed=true],.main,#upload,#upload:hover{background:var(--aura)}
 .tile.add{box-shadow:var(--rim)}
 @media(prefers-reduced-transparency:reduce){:root{--panel:#1b1d33;--blur:none}}
 .set .go{border-radius:99px;background:var(--pane);box-shadow:var(--rim)}
+#f input{width:100%;padding:8px 14px;border:0;border-radius:99px;background:#ffffff14;color:var(--text);font:inherit;box-shadow:var(--rim)}

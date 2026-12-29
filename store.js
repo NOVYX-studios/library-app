@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { roleOf, slug, TYPES } from './public/files.js';
-import { GROUPS } from './public/sort.js';
+import { GROUPS, groupsWith, LOCKED } from './public/sort.js';
 
 export { slug, TYPES };
 export const STEPS = ['Grey', 'Color', 'Shading', 'Background'];
@@ -17,10 +17,32 @@ async function writeMeta(dir, meta) {
   await fs.rename(path.join(dir, 'asset.json.tmp'), path.join(dir, 'asset.json'));
 }
 
+// Your own folders are listed in folders.json, beside the assets. No asset is ever touched.
+export async function readFolders(library) {
+  try { const { added = [], removed = [] } = JSON.parse(await fs.readFile(path.join(library, 'folders.json'), 'utf8')); return { added, removed }; }
+  catch (e) { if (e.code === 'ENOENT') return { added: [], removed: [] }; throw e; }
+}
+
+export async function editFolder(library, name, add) {
+  name = String(name).trim();
+  let { added, removed } = await readFolders(library);
+  const now = groupsWith({ added, removed }), same = [...GROUPS, ...added].find(g => g.toLowerCase() === name.toLowerCase());
+  if (add) {
+    if (!/^[\p{L}\p{N} '&-]{1,30}$/u.test(name)) throw new Error('Use 1 to 30 letters, numbers or spaces');
+    if (same && now.includes(same)) throw new Error('That folder already exists');
+    if (same) removed = removed.filter(g => g !== same); else added.push(name);
+  } else {
+    if (!now.includes(name) || LOCKED.includes(name)) throw new Error('That folder cannot be deleted');
+    if (added.includes(name)) added = added.filter(g => g !== name); else removed.push(name);
+  }
+  await fs.writeFile(path.join(library, 'folders.json'), JSON.stringify({ added, removed }));
+}
+
 // Puts an asset in the group you choose. An empty group gives it back to the automatic sorting.
 export async function setGroup(library, id, group) {
   if (!id || path.basename(id) !== id || id.startsWith('.')) throw new Error(`Not an asset id: ${id}`);
-  if (group && !GROUPS.includes(group)) throw new Error(`Unknown group: ${group}. Use one of: ${GROUPS.join(', ')}`);
+  const groups = groupsWith(await readFolders(library));
+  if (group && !groups.includes(group)) throw new Error(`Unknown group: ${group}. Use one of: ${groups.join(', ')}`);
   const dir = path.join(library, id), { group: _, ...meta } = await readMeta(dir) || {};
   if (!meta.versions) throw new Error(`No asset has the id "${id}"`);
   await writeMeta(dir, group ? { ...meta, group } : meta);

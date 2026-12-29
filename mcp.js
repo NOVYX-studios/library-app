@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { readConfig } from './config.js';
 import { syncNotes } from './notes.js';
 import { listAssets } from './server.js';
-import { GROUPS } from './public/sort.js';
 import { fromStudio, toStudio } from './studio.js';
 import { saveFiles, setGroup, STEPS, TYPES } from './store.js';
 
@@ -77,7 +76,7 @@ server.registerTool('save', {
 
 server.registerTool('sort', {
   description: 'Move an asset to another group. An empty group gives it back to the automatic sorting.',
-  inputSchema: { id: z.string(), group: z.enum(['', ...GROUPS]) },
+  inputSchema: { id: z.string(), group: z.string() },
 }, async ({ id, group }) => {
   await setGroup(readConfig(process.env.LIBRARY_DATA).library, id, group);
   const { assets, warning } = await load();
