@@ -15,6 +15,12 @@ export function readConfig(data = DATA) {
   return all;
 }
 
+// The only links the Claude button may keep and open.
+export function claudeLink(text) {
+  try { const u = new URL(String(text).trim()); return u.protocol === 'https:' && u.hostname === 'claude.ai' ? u.href : ''; }
+  catch { return ''; }
+}
+
 export function writeConfig(change, data = DATA) {
   let own = {};
   try { own = JSON.parse(fs.readFileSync(path.join(data, 'config.json'), 'utf8')); } catch { /* none yet */ }

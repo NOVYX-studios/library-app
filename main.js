@@ -1,7 +1,7 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, shell } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { readConfig, writeConfig } from './config.js';
+import { claudeLink, readConfig, writeConfig } from './config.js';
 import { createServer } from './server.js';
 import { saveFiles, setGroup } from './store.js';
 import { runBlender } from './studio.js';
@@ -43,6 +43,14 @@ async function start() {
   ipcMain.handle('layout', (_, wanted) => {
     if (wanted) { config.layout = { menu: String(wanted.menu), all: String(wanted.all), size: String(wanted.size) }; writeConfig({ layout: config.layout }, data); }
     return config.layout;
+  });
+  ipcMain.handle('copy-claude', () => clipboard.writeText(`claude mcp add --scope user library -- node "${path.join(HERE, 'mcp.js')}"`));
+  ipcMain.handle('chat', (_, link) => {
+    if (link === undefined) return claudeLink(config.chat);
+    if (link && !claudeLink(link)) return null;
+    config.chat = claudeLink(link);
+    writeConfig({ chat: config.chat }, data);
+    return config.chat;
   });
   ipcMain.handle('group', (_, id, group) => setGroup(config.library, String(id), String(group)));
   ipcMain.handle('add', (_, { name, type, game, notes, files, code, seconds, solid }) => solid

@@ -73,3 +73,10 @@ test('Claude can search, open and save', async () => {
   } finally { await claude.close(); }
 });
 test('names give the same folder as in Blender', () => assert.deepEqual(['Van d\'été', '日本', ' --A  b!'].map(slug), ['van-d-ete', 'asset', 'a-b']));
+
+test('only claude.ai links are kept for the Claude button', async () => {
+  const { claudeLink } = await import('../config.js');
+  assert.equal(claudeLink(' https://claude.ai/chat/abc '), 'https://claude.ai/chat/abc');
+  for (const bad of ['http://claude.ai/chat/a', 'https://claude.ai.evil.com/', 'file:///c:/x', 'hello', ''])
+    assert.equal(claudeLink(bad), '');
+});

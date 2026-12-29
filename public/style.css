@@ -190,3 +190,6 @@ body.dropping::after{content:"Drop to add";position:fixed;inset:14px;border:2px 
 @media(max-width:900px){#one{--free:14px}.mini[data-far="2"]{display:none}.strip,.play{left:14px}.layers{left:14px;top:76px;transform:none}.side{right:80px;width:auto}.tools{top:76px;transform:none}}
 @media(max-height:720px){.tools{gap:7px}.tools button{width:50px;height:50px;font-size:10px}.tools .i{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.mini,.tools,.strip,.play,#full{transition:none}}
+#c-link{display:block;box-sizing:border-box;width:100%;padding:7px 10px;border:1px solid var(--soft);border-radius:10px;background:transparent;color:var(--text)}
+.set .go[hidden]{display:none}
+#c-done{display:block}

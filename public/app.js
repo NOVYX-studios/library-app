@@ -322,6 +322,16 @@ document.querySelectorAll('[data-settings]').forEach(b => b.onclick = () => $('s
 // Only the standalone app can open a folder picker.
 document.querySelectorAll('[data-choose]').forEach(b => { b.hidden = !window.desktop; b.onclick = async () => { if (await window.desktop.choose(b.dataset.choose)) location.reload(); }; });
 $('w-create').onclick = async () => { try { await window.desktop.create(); location.reload(); } catch (e) { $('w-bad').textContent = `The folder could not be created: ${e.message.replace(/^.*?Error: /, '')}`; } };
+if (window.desktop) {
+  const show = link => { $('c-open').hidden = !link; if (link) $('c-open').href = link; $('c-link').value = link; };
+  window.desktop.chat().then(show);
+  $('c-link').onchange = async () => {
+    const link = await window.desktop.chat($('c-link').value.trim());
+    if (link === null) $('c-done').textContent = 'That is not a claude.ai link.';
+    else { $('c-done').textContent = ''; show(link); }
+  };
+  $('c-copy').onclick = async () => { await window.desktop.copyClaude(); $('c-done').textContent = 'Copied. Paste it in a terminal.'; };
+}
 $('close').onclick = () => $('settings').close();
 addEventListener('keydown', e => {
   if ($('one').hidden || document.querySelector('dialog[open]') || /INPUT|SELECT|AUDIO|VIDEO/.test(e.target.tagName)) return;
